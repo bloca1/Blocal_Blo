@@ -930,9 +930,8 @@ nav.nv a:active img{transform:translate(-50%,-50%) scale(.82)}
 .b3:hover{box-shadow:0 6px 14px rgba(0,0,0,.12)}.b3:active{transform:scale(.95)}
 .b3.send{min-width:150px;height:42px}.b3:disabled{opacity:.5}
 .rvl{display:grid;gap:8px;padding:0 6px 90px}
-.rv{background:var(--g);border-radius:6px;padding:8px 10px 10px}
-.rv.mine{background:#eef9ee}
-.rv h3{font-size:18px;font-weight:600;letter-spacing:-.3px;line-height:1.2}
+.rv{background:var(--g);border-radius:6px;padding:6px 10px 8px}
+.rv h3{margin:0;font-size:18px;font-weight:600;letter-spacing:-.3px;line-height:1.2}
 .rv .au{display:flex;align-items:center;gap:5px;font-size:12.5px;margin:3px 0 4px}
 .rv .au img{width:15px;height:15px;object-fit:contain}
 .rv .pend{margin-left:6px;font-size:11px;color:#b36b00;background:#fff3d6;border-radius:6px;padding:1px 6px}
@@ -945,11 +944,12 @@ nav.nv a:active img{transform:translate(-50%,-50%) scale(.82)}
 .ri::placeholder{color:#222;font-weight:600}
 textarea.ri{min-height:110px;font-weight:500}textarea.ri::placeholder{font-weight:600}
 .rerr{margin:0;font-size:13px;color:#d33}
-.acc{margin:14px 10px 0;display:flex;align-items:center;gap:10px;border:2px solid #111;border-radius:10px;background:var(--g);padding:10px 12px}
-.acc>img{width:38px;height:36px;object-fit:contain;flex:none}
-.acc span{flex:1;font-size:15px}.acc span b{font-weight:800}.acc small{display:block;font-size:11px;color:#777;margin-top:2px}
-.acc button:not(.gbtn){font-size:12.5px;font-weight:700;text-decoration:underline;flex:none}
-.acc.lo{display:block;text-align:center}
+.acc{display:flex;align-items:center;gap:12px;min-height:50px;border:2px solid #111;border-radius:10px;background:var(--g);padding:5px 8px 5px 8px}
+.acc>img{width:36px;height:36px;object-fit:contain;flex:none}
+.acc>b{flex:1;font-size:17px;font-weight:800;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#glogout{flex:none;background:#f26d6d;border:1.5px solid #111;border-radius:5px;padding:5px 8px;font-size:13px;font-weight:700;transition:transform .35s var(--spring)}
+#glogout:active{transform:scale(.94)}
+.acc .gbtn{flex:1;height:38px;font-size:14.5px;border-width:1.5px;border-radius:7px}
 .gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:46px;padding:0 16px;border:2px solid #111;border-radius:10px;background:#fff;font-size:15.5px;font-weight:700;transition:transform .4s var(--spring)}
 .gbtn:active{transform:scale(.95)}
 .gnote{font-size:11.5px;color:#777;line-height:1.45;margin:8px 0 0;text-align:center}
@@ -1102,8 +1102,8 @@ cerca(){const t=q.trim().toLowerCase();const r=t?byDist(SHOPS.filter(s=>(s.n+' '
 return pageHead('img/search-color.png',t?'“'+esc(q.trim())+'”':T('search'))+(t?list(r,'',T('noRes')(esc(q.trim()))):`<p class="empty">${T('searchHint')}</p>`)},
 perfil(){const n=SHOPS.filter(s=>s.pr).length,c=nVis(),L=LVL(),k=lvlOf(c),nx=L[k+1];
 const done=nx?c-L[k].min:SHOPS.length,goal=nx?nx.min-L[k].min:SHOPS.length,pc=Math.min(100,Math.round(done/goal*100));
-return `<div class="pf rise"><a class="lvc" href="#visitats">${star(k)}<span><b>${L[k].n.toUpperCase()}</b><small>${nx?T('approach'):T('allVisited')}</small><span class="bar"><i data-w="${pc}" style="background:${LVC[k]}"></i><em>${done}/${goal}</em></span></span></a><a class="pb" href="#promocions"><img src="img/tag.png" alt=""><b>${T('PROMOS')}</b><small>${T('promoAvail')(n)}</small></a><a class="pb" href="#favorits"><img src="img/heart-color.png" alt=""><b>${T('FAVS')}</b></a></div>
-${FB?(user?`<div class="acc"><img src="img/user-color.png" alt=""><span>${T('hello')}<b>${esc(firstName())}</b><small>${T('synced')}</small></span><button type="button" id="glogout">${T('logout')}</button></div>`:`<div class="acc lo">${gBtn()}<p class="gnote">${T('loginPitch')}</p></div>`):''}<div style="height:70px"></div>
+return `<div class="pf rise">${FB?(user?`<div class="acc"><img src="img/user-color.png" alt=""><b>${esc(firstName()).toUpperCase()}</b><button type="button" id="glogout">${T('logout')}</button></div>`:`<div class="acc"><img src="img/user-line.png" alt="">${gBtn()}</div>`):''}<a class="lvc" href="#visitats">${star(k)}<span><b>${L[k].n.toUpperCase()}</b><small>${nx?T('approach'):T('allVisited')}</small><span class="bar"><i data-w="${pc}" style="background:${LVC[k]}"></i><em>${done}/${goal}</em></span></span></a><a class="pb" href="#promocions"><img src="img/tag.png" alt=""><b>${T('PROMOS')}</b><small>${T('promoAvail')(n)}</small></a><a class="pb" href="#favorits"><img src="img/heart-color.png" alt=""><b>${T('FAVS')}</b></a></div>
+${FB&&!user?`<p class="gnote" style="margin:10px 16px 0">${T('loginPitch')}</p>`:''}<div style="height:70px"></div>
 <button class="lng${LANG==='es'?' es':''}" id="lng" type="button" aria-label="Idioma"><span class="kn"></span><b class="lv">VAL</b><b class="le">CAS</b></button>
 `},
 visitats(){const c=nVis(),k=lvlOf(c);return pageHead('img/star-'+(k+1)+'.png',T('visitedT')).replace('<div class="big"><img','<div class="big"><span class="star sm"><b>'+(k+1)+'</b></span><img')+list(byDist(SHOPS.filter(s=>visited[s.id])),'',T('emptyVis'))},
@@ -1248,7 +1248,7 @@ if(e.target.closest('#glogout')){try{await FB.logout()}catch(x){}return}});
 function alertLogin(){const n=document.querySelector('.gnote');if(n)n.textContent=T('loginErr')}
 v.addEventListener('submit',async e=>{if(e.target.id!=='rform')return;e.preventDefault();const id=location.hash.slice(9),t=$('#rt').value.trim(),x=$('#rx').value.trim(),er=$('#rerr'),b=$('#rsend');
 if(!t||!x){er.textContent=T('fillBoth');return}if(!FB||!user)return;b.disabled=true;
-try{await FB.addReview(id,user.uid,firstName(),t.slice(0,60),x.slice(0,600));myRev[id]={title:t,text:x,approved:false,name:firstName()};likeSound();
+try{await FB.addReview(id,user.uid,firstName(),t.slice(0,60),x.slice(0,600));myRev[id]={title:t,text:x,approved:false,name:firstName()};
 const f=$('#rform');f.outerHTML=`<div class="rbox"><b>${T('rate')}</b><p class="gnote" style="text-align:left;margin:6px 0 0">${T('sent')}</p></div>`;b.parentElement.remove();confetti(document.querySelector('.rbox'),22)}
 catch(err){const m=await FB.myReview(id,user.uid).catch(()=>null);if(m){myRev[id]=m;show()}else{er.textContent=T('sendErr');b.disabled=false}}});
 /* ======= Lliscar des de la vora per a tornar ======= */

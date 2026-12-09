@@ -955,7 +955,7 @@ textarea.ri{min-height:110px;font-weight:500}textarea.ri::placeholder{font-weigh
 .gnote{font-size:11.5px;color:#777;line-height:1.45;margin:8px 0 0;text-align:center}
 
 /* Títol de pàgina (mateixa posició a totes) */
-.pt{padding:6px 12px 12px}
+.ptt{padding:6px 12px 12px}
 /* Perfil nou */
 .pf2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pq{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:80px;overflow:visible;border:2px solid #111;border-radius:10px;background:#fff;padding:6px 4px 7px;transition:transform .4s var(--spring),box-shadow .3s}
@@ -1170,7 +1170,7 @@ return `<div class="ban"><div class="bt" id="bt">${BANNERS.map(b=>`<img src="${b
 ${secT(T('cats'),'#categories')}${circles()}
 ${secT(T('openNow'),'#obert')}${ob}
 ${secT(T('promos'),'#promocions')}<div class="cr rise">${promos.map(s=>card(s)).join('')}</div><div style="height:10px"></div>`},
-categories(){return `<div class="pt"><span class="pill">${T('all')}</span></div>${circles()}<div style="height:16px"></div>${list(byDist(SHOPS),'',"")}`},
+categories(){return `<div class="ptt"><span class="pill">${T('all')}</span></div>${circles()}<div style="height:16px"></div>${list(byDist(SHOPS),'',"")}`},
 cat(id){const c=cat(id);if(!c)return V.categories();return pageHead(ci(id),cn(c))+list(byDist(SHOPS.filter(s=>s.cat===id)),'',T('emptyCat'))},
 promocions(){return pageHead('img/tag.png',T('promos'))+list(byDist(SHOPS.filter(s=>s.pr)),'promo',T('emptyPromo'))},
 favorits(){return pageHead('img/heart-color.png',T('favs'))+list(byDist(SHOPS.filter(s=>fav.includes(s.id))),'',T('emptyFav'))},
@@ -1180,12 +1180,12 @@ return pageHead('img/search-color.png',t?'“'+esc(q.trim())+'”':T('search'))+
 perfil(){const np=SHOPS.filter(s=>s.pr).length,nf=SHOPS.filter(s=>fav.includes(s.id)).length,c=nVis(),L=LVL(),k=lvlOf(c),nx=L[k+1];
 const done=nx?c-L[k].min:SHOPS.length,goal=nx?nx.min-L[k].min:SHOPS.length,pc=Math.min(100,Math.round(done/goal*100));
 return `<div class="pf rise"><div class="pf2"><a class="pq" href="#favorits">${nf?`<span class="nb">${nf}</span>`:''}<img src="img/heart-color.png" alt=""><b>${T('FAVS')}</b></a><a class="pq" href="#promocions">${np?`<span class="nb">${np}</span>`:''}<img src="img/tag.png" alt=""><b>${T('PROMOS')}</b></a></div><a class="lvc" href="#visitats">${star(k)}<span><b>${L[k].n.toUpperCase()}</b><small>${nx?T('approach'):T('allVisited')}</small><span class="bar"><i data-w="${pc}" style="background:${LVC[k]}"></i><em>${done}/${goal}</em></span></span></a><a class="tgc" href="#targetes"><img src="img/card-color.png" alt=""><span><b>${T('CARDS')}</b><small>${T('cardsDesc')}</small></span></a></div>
-${FB&&user?`<div style="margin:14px 12px 0;padding:10px;border:1.5px dashed #bbb;border-radius:10px;font-size:12px;color:#666;text-align:center">Prova de correu (temporal)<br><button type="button" id="mailtest" class="b3 g" style="margin:8px auto 6px;height:36px;padding:0 12px">Enviar correu de prova</button><span id="mailres" style="display:block;word-break:break-word;color:#111">${(()=>{try{return esc(localStorage.getItem('blocal-maillog')||'')}catch(e){return ''}})()}</span></div>`:''}<div style="height:220px"></div>${FB?(user?`<div class="ubx"><img src="img/user-color.png" alt=""><b>${esc(firstName()).toUpperCase()}</b><button type="button" id="glogout">${T('logout')}</button></div>`:`<div class="ubx"><img src="img/user-line.png" alt=""><button type="button" class="gbtn" id="glogin">${GLOGO}${T('loginShort')}</button></div>`):''}
+<div style="height:220px"></div>${FB?(user?`<div class="ubx"><img src="img/user-color.png" alt=""><b>${esc(firstName()).toUpperCase()}</b><button type="button" id="glogout">${T('logout')}</button></div>`:`<div class="ubx"><img src="img/user-line.png" alt=""><button type="button" class="gbtn" id="glogin">${GLOGO}${T('loginShort')}</button></div>`):''}
 <button class="lng${LANG==='es'?' es':''}" id="lng" type="button" aria-label="Idioma"><span class="kn"></span><b class="lv">VAL</b><b class="le">CAS</b></button>
 `},
-targetes(){return `<div class="pt"><span class="pill">${T('loyalty')}</span></div><div id="tgw">${tgList()}</div>${FB&&!user?`<p class="gnote" style="margin:0 16px 16px">${T('cardsLogin')}</p>`:''}`},
+targetes(){return `<div class="ptt"><span class="pill">${T('loyalty')}</span></div><div id="tgw">${tgList()}</div>${FB&&!user?`<p class="gnote" style="margin:0 16px 16px">${T('cardsLogin')}</p>`:''}`},
 visitats(){const c=nVis(),k=lvlOf(c);return pageHead('img/star-'+(k+1)+'.png',T('visitedT')).replace('<div class="big"><img','<div class="big"><span class="star sm"><b>'+(k+1)+'</b></span><img')+list(byDist(SHOPS.filter(s=>visited[s.id])),'',T('emptyVis'))},
-mapa(){return `<div class="pt" style="padding-bottom:8px"><span class="pill">${T('near')}</span></div><div style="padding:0 12px 6px"><a class="more" href="#categories">${T('all')} ${CHEV}</a></div>
+mapa(){return `<div class="ptt" style="padding-bottom:8px"><span class="pill">${T('near')}</span></div><div style="padding:0 12px 6px"><a class="more" href="#categories">${T('all')} ${CHEV}</a></div>
 <div class="mp" id="mp"><div id="map"></div><p class="mnote">${T('mapNote')}</p></div>${list(byDist(SHOPS),'','')}`},
 botiga(id){const s=SHOPS.find(x=>x.id===id);if(!s)return V.inici();const c=cat(s.cat),f=fav.includes(s.id);
 const dir=`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}`;
@@ -1327,7 +1327,6 @@ const html=(m?revCard(m,true):'')+others.map(r=>revCard(r,false)).join('');
 box.innerHTML=R(html||`<p class="empty">${T('noRev')}</p>`);box.classList.add('rise')}catch(e){if(box)box.innerHTML=`<p class="empty">${T('offline')}</p>`}}
 async function checkMyReview(id){if(!FB||!user||myRev[id])return;try{const m=await FB.myReview(id,user.uid);if(m){myRev[id]=m;if(location.hash==='#valorar-'+id)show()}}catch(e){}}
 document.addEventListener('click',async e=>{
-if(e.target.closest('#mailtest')){const r=$('#mailres');r.textContent='Enviant…';const x=await sendMail(EJ.w,{to_email:user.email,user_name:firstName()});r.textContent=x+' · '+(user.email||'sense email');return}
 if(e.target.closest('#glogin')){try{await FB.login()}catch(x){alertLogin()}return}
 if(e.target.closest('#glogout')){try{await FB.logout()}catch(x){}return}});
 function alertLogin(){const n=document.querySelector('.gnote');if(n)n.textContent=T('loginErr')}

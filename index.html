@@ -1418,7 +1418,8 @@ try{localStorage.setItem('blocal-cards-'+user.uid,JSON.stringify(cards))}catch(e
 applyLang();await FB.setUserDoc(user.uid,{fav,visited,lang:LANG,name:firstName(),cards});
 if(!d.welcomed&&user.email){await FB.setUserDoc(user.uid,{welcomed:true});sendMail(EJ.w,{to_email:user.email,user_name:firstName()})}
 fav.forEach(id=>FB.like(id,user.uid).catch(()=>{}))}catch(e){}}
-function initFB(){FB=window.FB;if(!FB)return;loadShopsData();FB.onUser(async u=>{const was=user&&user.uid;user=u||null;if(user&&was!==user.uid)await pullUser();if(!user){for(const k in myRev)delete myRev[k];cards={};myList=null;visited={};myShop=null;if(vtFor)hideToast()}show();if(user&&was!==user.uid){loadMyList();FB.shopAdmin(user.uid).then(a=>{myShop=a&&a.shop&&SHOPS.some(x=>x.id===a.shop)?a.shop:null;if(myShop&&(location.hash==='#perfil'||location.hash===''||location.hash==='#panell'))show()})}})}
+function initFB(){FB=window.FB;if(!FB)return;loadShopsData();FB.onUser(async u=>{const was=user&&user.uid;user=u||null;if(user&&was!==user.uid){try{const c=localStorage.getItem('blocal-shop-'+user.uid);if(c&&SHOPS.some(x=>x.id===c))myShop=c}catch(e){}await pullUser()}if(!user){for(const k in myRev)delete myRev[k];cards={};myList=null;visited={};myShop=null;if(vtFor)hideToast()}show();if(user&&was!==user.uid){loadMyList();(function chk(n){const uid=user.uid;FB.shopAdmin(uid).then(a=>{if(!user||user.uid!==uid)return;const prev=myShop;myShop=a&&a.shop&&SHOPS.some(x=>x.id===a.shop)?a.shop:null;try{myShop?localStorage.setItem('blocal-shop-'+uid,myShop):localStorage.removeItem('blocal-shop-'+uid)}catch(e){}
+if(prev!==myShop){if(location.hash==='#perfil'||location.hash===''||location.hash==='#panell')show();else syncEdb()}}).catch(()=>{if(n<3)setTimeout(()=>chk(n+1),1500*(n+1))})})(0)}})}
 if(window.FB)initFB();else window.addEventListener('fbready',initFB,{once:true});
 async function loadShopMeta(id){if(!FB)return;try{const [r,l,m]=await Promise.all([FB.reviewCount(id),FB.likeCount(id),user?FB.myReview(id,user.uid):null]);revCnt[id]=r;likeCnt[id]=l;if(m)myRev[id]=m;
 if(location.hash!=='#botiga-'+id)return;const rc=$('#rc'),lc=$('#lc'),ci_=$('#cmi');if(rc)rc.textContent=cnt(r);if(lc)lc.textContent=cnt(l);if(ci_&&myRev[id])ci_.src=R('img/comment-color.png')}catch(e){}}
@@ -1525,6 +1526,8 @@ let edCat=null;
 function openEdit(){const s=SHOPS.find(x=>x.id===myShop);if(!s)return;closeEdit();
 document.body.insertAdjacentHTML('beforeend',`<div class="tgo" id="edo"><div class="tgp edp" id="edp" role="dialog" aria-modal="true" aria-label="${T('editT')}">${edFormHTML(s)}</div></div>`);
 const o=$('#edo');o.addEventListener('click',e=>{if(!e.target.closest('#edp'))closeEdit()});o.addEventListener('wheel',e=>{if(!e.target.closest('#edp'))e.preventDefault()},{passive:false});o.addEventListener('touchmove',e=>{if(!e.target.closest('#edp'))e.preventDefault()},{passive:false})}
+function syncEdb(){const h=document.querySelector('.infh');if(!h)return;const id=(location.hash.match(/^#botiga-(.+)$/)||[])[1],b=$('#edb'),own=user&&myShop&&myShop===id;
+if(own&&!b)h.insertAdjacentHTML('beforeend',`<button class="edb" id="edb" type="button" aria-label="${T('editT')}"><img src="${R('img/brush.png')}" alt=""></button>`);else if(!own&&b)b.remove()}
 function closeEdit(){const o=$('#edo');if(o)o.remove()}
 window.addEventListener('hashchange',closeEdit);
 document.addEventListener('click',e=>{if(e.target.closest('#edb')){openEdit();return}const c=e.target.closest('#cts .cto');if(c){edCat=c.dataset.c;document.querySelectorAll('#cts .cto').forEach(x=>x.classList.toggle('on',x===c))}});

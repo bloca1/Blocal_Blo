@@ -1557,7 +1557,7 @@ const tel=/^\d{9}$/.test(dig)?dig.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3'):di
 const per=formPer(),parts=[];for(const d of [1,2,3,4,5,6,0]){const r=per[d];if(!r)continue;
 if(r.some(x=>isNaN(x[0])||isNaN(x[1])||x[1]<=x[0])||(r[1]&&r[1][0]<r[0][1]))return bad(T('errH'));parts.push(d+'='+r.map(x=>+x[0].toFixed(4)+'-'+(+x[1].toFixed(4))).join(','))}
 const data={a,tel,xs,pr,cat:edCat||'',h:parts.join(';')};const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;
-try{await FB.saveShop(myShop,data);applyShop({id:myShop,...data});m.className='tgm ok';m.textContent=T('savedOk');setTimeout(()=>{closeEdit();show()},700)}catch(x){bad(T('saveErr'))}btn.disabled=false});
+try{await FB.saveShop(myShop,data);applyShop({id:myShop,...data});closeEdit();show()}catch(x){bad(T('saveErr'))}btn.disabled=false});
 /* ======= Eliminar valoracions ======= */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;e.preventDefault();e.stopPropagation();
 if(!b.classList.contains('ask')){b.classList.add('ask');b.textContent=T('delQ');clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('ask');b.innerHTML=R('<img src="img/trash.png" alt="">')},3000);return}

@@ -1039,6 +1039,8 @@ textarea.ri{min-height:110px;font-weight:500}textarea.ri::placeholder{font-weigh
 .cto img{width:38px;height:38px;object-fit:contain}.cto.on{background:var(--k);border-color:#111}
 .prr{display:flex;gap:8px;align-items:center}.prr input{flex:1;min-width:0}
 .prx{flex:none;width:40px;height:40px;border-radius:20px;border:2px solid #111;background:#f26d6d;display:grid;place-items:center;padding:0}.prx img{width:20px;height:20px}
+.prad,.prx{transition:transform .3s var(--spring)}.prad:active,.prx:active{transform:scale(.88)}
+@keyframes popin{from{transform:scale(.6);opacity:0}}#prw>*{animation:popin .35s var(--spring)}
 .prad{width:36px;height:36px;border:2px solid #111;border-radius:50%;background:#8ef08e;font:inherit;font-weight:800;font-size:22px;line-height:1;color:#111;padding:0;display:grid;place-items:center}
 .hfl{display:grid;gap:6px;font-weight:700;font-size:14px}
 .hsum{border:2px solid #111;border-radius:8px;background:#fff;padding:9px 10px;font-weight:500;font-size:14px;line-height:1.45}
@@ -1517,7 +1519,6 @@ return `<form class="edf" id="edf" novalidate>
 <label class="fl">${T('social')}<span class="atw"><span>@</span><input type="text" id="e_xs" maxlength="30" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(rw.xs)}"></span></label>
 <div class="fl hfl"><span>${T('hours')}</span><small style="margin-top:-2px">${T('hTap')}</small></div>
 <div class="hday"><div class="chs" id="hchs">${ORD.map(d=>`<button type="button" class="ch${d===1?' on':''}${edH[d].length?'':' cl'}" data-d="${d}">${DAB()[d]}</button>`).join('')}</div><div id="hpan">${hPanHTML()}</div></div>
-<div class="hprev"><span>${T('hPrev')}</span><div class="hsum" id="hsum">${hdOf(s)}</div></div>
 <p class="tgm" id="edm"></p><button class="b3 g" type="submit">${T('saveB')}</button>
 <p class="gnote" style="margin:0;text-align:center">${T('editNote')}</p></form>`}
 let edCat=null;

@@ -1320,10 +1320,11 @@ const DEPTH={panell:1,legal:2,privacitat:2,cookies:2,targetes:1,inici:0,mapa:0,p
 function route(){const h=(location.hash||'#inici').slice(1);let k=h,arg='';
 if(h.startsWith('targetes-')){k='targetes';arg=h.slice(9)}else if(h.startsWith('cat-')){k='cat';arg=h.slice(4)}else if(h.startsWith('valoracions-')){k='valoracions';arg=h.slice(12)}else if(h.startsWith('valorar-')){k='valorar';arg=h.slice(8)}else if(h.startsWith('botiga-')){k='botiga';arg=h.slice(7)}else if(!V[h]||h==='cat'||h==='botiga'||h==='valorar'){k='inici'}
 return[k,arg]}
-let lastRoute=null;
-function show(){const[k,arg]=route();const same=lastRoute===location.hash,sy=window.scrollY,sx=same?[...document.querySelectorAll('.cr')].map(c=>c.scrollLeft):[];lastRoute=location.hash;
+let lastRoute=null,lastInner=null,meView=null;
+function show(){const[k,arg]=route();const same0=lastRoute===location.hash,real=me;if(same0)me=meView;else meView=me;let inner;try{inner=V[k](arg)}finally{me=real}
+if(same0&&inner===lastInner)return;lastInner=inner;const same=same0,sy=window.scrollY,sx=same?[...document.querySelectorAll('.cr')].map(c=>c.scrollLeft):[];lastRoute=location.hash;
 if(mapObj){mapObj.remove();mapObj=null}clearInterval(banTimer);clearInterval(pnTimer);const keepCard=k==='targetes'&&!arg&&openId;if(!keepCard)closeCard();
-const d=DEPTH[k]??0;v.innerHTML=R(`<div class="vw${same?' still':d<prevDepth?' bk':''}">${V[k](arg)}</div>`);prevDepth=d;
+const d=DEPTH[k]??0;v.innerHTML=R(`<div class="vw${same?' still':d<prevDepth?' bk':''}">${inner}</div>`);prevDepth=d;
 document.querySelectorAll('nav.nv a').forEach(a=>a.classList.toggle('on',a.dataset.t===k));
 if(k!=='cerca'&&document.activeElement!==qi){qi.value=q='';tq='';sbState()}qi.placeholder=k==='targetes'?T('phCards'):T('ph');
 if(same){window.scrollTo(0,sy);document.querySelectorAll('.cr').forEach((c,i)=>{if(sx[i]!=null){c.classList.add('snap');c.scrollLeft=sx[i]}})}else window.scrollTo(0,0);
@@ -1510,9 +1511,9 @@ return g.map(x=>(x.s===x.e?N[x.s]:N[x.s]+(ord.indexOf(x.e)-ord.indexOf(x.s)===1?
 function applyShop(o){const s=SHOPS.find(x=>x.id===o.id);if(!s)return;s._raw={a:o.a||'',tel:o.tel||'',xs:o.xs||'',pr:o.pr||''};if(o.cat&&CATS.some(c=>c.id===o.cat))s.cat=o.cat;
 if(o.a)s.a=esc(o.a);if(o.tel)s.tel=esc(o.tel);s.xs=o.xs?'@'+esc(o.xs):'';s.pr=esc(o.pr||'');s._prO=1;
 if(o.h){const per=parseH(o.h);s.h=Object.keys(per).map(d=>({d:[+d],t:per[d]}));s.hd=hdText(per,'va');s._hdES=hdText(per,'es')}}
-const SHK='blocal-botigues',cacheShops=l=>{try{localStorage.setItem(SHK,JSON.stringify(l.map(({upd,...o})=>o)))}catch(e){}};
+const SHK='blocal-botigues',cacheShops=(l,stamp)=>{try{localStorage.setItem(SHK,JSON.stringify(l.map(({upd,...o})=>o)));if(stamp)localStorage.setItem(SHK+'-t',Date.now())}catch(e){}};
 try{JSON.parse(localStorage.getItem(SHK)||'[]').forEach(applyShop)}catch(e){}
-async function loadShopsData(){if(!FB||!FB.shopsData)return;try{const l=await FB.shopsData();const before=localStorage.getItem(SHK);cacheShops(l);if(before!==null&&before===localStorage.getItem(SHK))return;if(!l.length)return;l.forEach(applyShop);if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))show()}catch(e){}}
+async function loadShopsData(){if(!FB||!FB.shopsData)return;try{const lt=+localStorage.getItem(SHK+'-t')||0;if(localStorage.getItem(SHK)!==null&&Date.now()-lt<10*60*1000)return}catch(e){}try{const l=await FB.shopsData();const before=localStorage.getItem(SHK);cacheShops(l,1);if(before!==null&&before===localStorage.getItem(SHK))return;if(!l.length)return;l.forEach(applyShop);if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))show()}catch(e){}}
 document.addEventListener('input',e=>{if(e.target.id==='e_xs'&&/^@/.test(e.target.value))e.target.value=e.target.value.replace(/^@+/,'')});
 function edFormHTML(s){const rw=s._raw||{a:s.a,tel:s.tel,xs:(s.xs||'').replace(/^@/,''),pr:s.pr||''};edCat=s.cat;
 edH=Object.fromEntries(ORD.map(d=>[d,slots(s,d).map(r=>r.slice())]));hSel=1;

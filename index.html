@@ -1019,11 +1019,11 @@ textarea.ri{min-height:110px;font-weight:500}textarea.ri::placeholder{font-weigh
 .rpb{margin-top:6px;height:32px!important;padding:0 12px!important;display:inline-flex!important;font-size:13.5px!important}
 .rv .rpf textarea{width:100%;box-sizing:border-box;min-height:64px;border:2px solid #111;border-radius:8px;padding:8px;font:inherit;font-size:14px;resize:vertical;margin-top:6px;background:#fff}
 .rv .rpf .b3{height:32px;margin-top:6px;padding:0 14px;display:inline-flex;font-size:13.5px}
-.myr{position:relative;padding-right:52px!important}
+.myr,.rv{position:relative}.myr .tx,.myr h3,.rv.mine .tx{padding-right:44px}.myr,.rv.mine{min-height:58px}
 .del{position:absolute;right:10px;bottom:10px;min-width:36px;height:36px;border-radius:18px;border:2px solid #111;background:#f26d6d;display:grid;place-items:center;padding:0;transition:transform .3s var(--spring),min-width .25s}
 .del img{width:18px;height:20px;object-fit:contain}.del:active{transform:scale(.9)}
 .del.ask{padding:0 10px;color:#fff;font-weight:800;font-size:13px}
-.myr.gone{animation:gone .35s ease forwards}@keyframes gone{to{opacity:0;transform:translateX(30px)}}
+.myr.gone,.rv.gone{animation:gone .35s ease forwards}@keyframes gone{to{opacity:0;transform:translateX(30px)}}
 /* Icona de targeta a la botiga */
 .tgi img{width:27px!important;height:31px;object-fit:contain}
 .hi{gap:16px!important}.hi .cm{padding:0;gap:4px}.lkg{display:flex;align-items:center;gap:4px}.hi .lk{width:32px}.hi .lkn{margin-left:0}
@@ -1383,7 +1383,7 @@ return a.length?a.map(r=>{const s=SHOPS.find(x=>x.id===r.shop);return `<a class=
 async function loadMyList(render){if(!FB||!user)return;try{const l=await FB.myReviews(user.uid);myList=l;for(const r of l)myRev[r.shop]=r;
 if(location.hash==='#valoracions'){const b=$('#myl'),n=$('#myn');if(b){b.innerHTML=R(myHTML());if(render)b.classList.add('rise')}if(n)n.textContent=T('nRev')(l.length)}
 else if(location.hash==='#perfil'||location.hash===''){const q=document.querySelector('.pq[href="#valoracions"]');if(q&&l.length&&!q.querySelector('.nb'))q.insertAdjacentHTML('afterbegin',`<span class="nb">${l.length}</span>`)}}catch(e){}}
-const revCard=(r,mine,own)=>`<article class="rv${mine?' mine':''}" data-ru="${esc(r.uid||'')}"><h3>${esc(r.title||'')}</h3><p class="au"><img src="img/user-${mine?'color':'line'}.png" alt="">${mine?T('you'):esc(r.name||'')}${mine&&!r.approved?`<span class="pend">${T('pendingTag')}</span>`:''}</p><p class="tx">${esc(r.text||'')}</p>${r.reply?`<div class="rpl"><b>${T('shopReply')}</b>${esc(r.reply)}</div>`:''}${own&&!mine&&r.approved!==false?`<button class="b3 b rpb" type="button" data-rp="${esc(r.uid)}">${r.reply?T('editReply'):T('reply')}</button>`:''}</article>`;
+const revCard=(r,mine,own)=>`<article class="rv${mine?' mine':''}" data-ru="${esc(r.uid||'')}"><h3>${esc(r.title||'')}</h3><p class="au"><img src="img/user-${mine?'color':'line'}.png" alt="">${mine?T('you'):esc(r.name||'')}${mine&&!r.approved?`<span class="pend">${T('pendingTag')}</span>`:''}</p><p class="tx">${esc(r.text||'')}</p>${r.reply?`<div class="rpl"><b>${T('shopReply')}</b>${esc(r.reply)}</div>`:''}${mine&&user?`<button class="del" type="button" data-del="${esc(r.shop||'')}" aria-label="${T('delQ')}"><img src="img/trash.png" alt=""></button>`:''}${own&&!mine&&r.approved!==false?`<button class="b3 b rpb" type="button" data-rp="${esc(r.uid)}">${r.reply?T('editReply'):T('reply')}</button>`:''}</article>`;
 async function loadReviews(id){if(!FB)return;const box=$('#rvl');try{const [list,m]=await Promise.all([FB.reviews(id),user?FB.myReview(id,user.uid):null]);if(m)myRev[id]=m;revCnt[id]=list.length;
 if(location.hash!=='#valoracions-'+id)return;const n=$('#rvn');if(n)n.textContent=T('nRev')(list.length);
 const others=list.filter(r=>!user||r.uid!==user.uid).sort((a,b)=>((b.created&&b.created.seconds)||0)-((a.created&&a.created.seconds)||0));
@@ -1450,8 +1450,8 @@ document.addEventListener('submit',e=>{if(e.target.id!=='tgf')return;e.preventDe
 /* ======= Eliminar valoracions ======= */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;e.preventDefault();e.stopPropagation();
 if(!b.classList.contains('ask')){b.classList.add('ask');b.textContent=T('delQ');clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('ask');b.innerHTML=R('<img src="img/trash.png" alt="">')},3000);return}
-const id=b.dataset.del,card=b.closest('.myr');b.disabled=true;try{await FB.deleteReview(id,user.uid);const was=myRev[id];delete myRev[id];myList=(myList||[]).filter(r=>r.shop!==id);if(was&&was.approved&&revCnt[id])revCnt[id]--;
-card.classList.add('gone');setTimeout(()=>{const l=$('#myl'),n=$('#myn');if(l)l.innerHTML=R(myHTML());if(n)n.textContent=T('nRev')(myList.length)},340)}catch(x){b.disabled=false;b.textContent=T('delErr')}},true);
+const id=b.dataset.del,card=b.closest('.myr,.rv');b.disabled=true;try{await FB.deleteReview(id,user.uid);const was=myRev[id];delete myRev[id];myList=(myList||[]).filter(r=>r.shop!==id);if(was&&was.approved&&revCnt[id])revCnt[id]--;
+card.classList.add('gone');setTimeout(()=>{const l=$('#myl'),n=$('#myn');if(l)l.innerHTML=R(myHTML());if(n)n.textContent=T('nRev')(myList.length);if(location.hash==='#valoracions-'+id)loadReviews(id)},340)}catch(x){b.disabled=false;b.textContent=T('delErr')}},true);
 /* ======= Panell de la botiga ======= */
 const prvHTML=r=>`<div class="prv" data-ru="${esc(r.uid)}"><h3>${esc(r.title||'')}</h3><p class="tx">${esc(r.text||'')}</p>${r.reply?`<div class="rpl"><b>${T('shopReply')}</b>${esc(r.reply)}</div>`:''}<button class="b3 b" type="button" data-rp="${esc(r.uid)}">${r.reply?T('editReply'):T('reply')}</button></div>`;
 async function initPanel(){const id=myShop;if(!id||!FB)return;

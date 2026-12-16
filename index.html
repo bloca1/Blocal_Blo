@@ -840,7 +840,7 @@ nav.nv a:active img{transform:translate(-50%,-50%) scale(.82)}
 
 /* Animacions */
 .vw{animation:vin .3s ease}
-.vw.still,.vw.still *{animation:none!important}
+.vw.still,.vw.still .rise>*,.vw.still .big img,.vw.still .pin,.vw.still .star.xl,.vw.still .nb{animation:none!important}
 .vw.bk{animation:vback .3s ease}
 @keyframes vin{from{opacity:0}}
 @keyframes vback{from{opacity:0}}
@@ -1297,7 +1297,7 @@ return `<div class="tp"><span class="pill">${s.n}</span>${st(s)}${visited[s.id]?
 <div class="hi"><span class="pill">${T('hist')}</span><a class="cm" href="#valoracions-${s.id}" aria-label="${T('reviewsT')}"><img id="cmi" src="img/comment-${myRev[s.id]?'color':'line'}.png" alt=""><span id="rc">${cnt(revCnt[s.id])}</span></a><span class="lkg"><button class="lk" id="lk" aria-pressed="${f}" aria-label="M'agrada"><img src="img/heart-${f?'color':'line'}.png" alt=""></button><span class="lkn" id="lc">${cnt(likeCnt[s.id])}</span></span>${TG[s.id]?(()=>{const g=TG[s.id],n=Math.min(cs(s.id).n,g.n);return `<a class="cm tgi" href="#targetes-${s.id}" aria-label="${T('loyalty')}"><img src="img/card-${n>=g.n?'color':'line'}.png" alt=""><span>${n}/${g.n}</span></a>`})():''}</div>
 <p class="hs">${hsOf(s)}</p>
 ${s.pr?`<div class="pm">${badge(prOf(s))}</div>`:''}
-<div class="infh"><span class="pill">${T('info')}</span>${user&&myShop===s.id?`<button class="edb" id="edb" type="button" aria-label="${T('editT')}"><img src="img/brush.png" alt=""></button>`:''}</div>
+<div class="infh"><span class="pill">${T('info')}</span>${(user||sess)&&myShop===s.id?`<button class="edb" id="edb" type="button" aria-label="${T('editT')}"><img src="img/brush.png" alt=""></button>`:''}</div>
 <dl class="tb" style="margin-top:0;margin-bottom:0"><div><dt>${T('catL')}</dt><dd style="color:${c.t}">${cn(c)} <img src="${ci(s.cat)}" alt=""></dd></div><div><dt>${T('addr')}</dt><dd>${s.a}</dd></div><div><dt>${T('hours')}</dt><dd>${hdOf(s)}</dd></div><div><dt>${T('tel')}</dt><dd>${s.tel}</dd></div><div><dt>${T('social')}</dt><dd>${s.xs||'—'}</dd></div></dl>
 <div class="bs3"><a class="b3 y" href="${dir}" target="_blank" rel="noopener"><img src="img/map-outline.png" alt="">${T('go')}</a><a class="b3 b" href="tel:${s.tel.replace(/\s/g,'')}"><svg viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round"><path d="M7.5 3.5h5l2.5 7-3.2 2a17 17 0 0 0 7.7 7.7l2-3.2 7 2.5v5a2.5 2.5 0 0 1-2.7 2.5C14.6 26.2 5.8 17.4 5 6.2a2.5 2.5 0 0 1 2.5-2.7z"/></svg>${T('call')}</a><a class="b3 g" href="#valorar-${s.id}"><img src="img/comment-outline.png" alt="">${T('rate')}</a></div>`},
 valoracions(id){if(!id){const n=myList?myList.length:null;return `<div class="ph2"><div class="big"><img src="img/comment-color.png" alt=""></div><div style="display:grid"><span class="pill">${T('myRevT')}</span><span class="more" id="myn">${n!=null&&user?T('nRev')(n):''}</span></div></div><div class="myl" id="myl">${!FB?`<p class="empty">${T('offline')}</p>`:!user?`<div class="rbox"><p class="gnote" style="text-align:left;margin:0 0 10px">${T('loginMyRev')}</p>${gBtn()}</div>`:myList?myHTML():`<p class="empty">…</p>`}</div><a class="fab" href="#categories"><img src="img/comment-outline.png" alt="">${T('rate')}</a>`}
@@ -1402,7 +1402,8 @@ startGeo(false);
 v.addEventListener('click',e=>{const b=e.target.closest('#lng');if(!b)return;LANG=LANG==='es'?'va':'es';try{localStorage.setItem('blocal-lang',LANG)}catch(x){}syncUp();b.classList.toggle('es',LANG==='es');applyLang();setTimeout(show,380)});
 
 /* ======= Compte i valoracions (Firebase) ======= */
-let FB=window.FB||null,user=null,syncT=null;const revCnt={},likeCnt={},myRev={};let myList=null;
+let FB=window.FB||null,user=null,syncT=null;const revCnt={},likeCnt={},myRev={};try{const c=JSON.parse(localStorage.getItem('blocal-cnt')||'{}');for(const k in c){likeCnt[k]=c[k][0];revCnt[k]=c[k][1]}}catch(e){}
+const saveCnt=()=>{try{const o={};for(const k in likeCnt)o[k]=[likeCnt[k],revCnt[k]];localStorage.setItem('blocal-cnt',JSON.stringify(o))}catch(e){}};let myList=null;
 const cnt=n=>n==null?'':n>=1000?(n>=10000?Math.round(n/1000):(Math.round(n/100)/10).toString().replace('.',','))+'k':String(n);
 const firstName=()=>user||sess?(((user?user.displayName:sess.name)||'').trim().split(/\s+/)[0]||'BLOCAL'):'';
 const GLOGO='<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.4 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.8-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.4 0-11.7-4.1-13.6-9.9l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
@@ -1421,10 +1422,10 @@ try{localStorage.setItem('blocal-cards-'+user.uid,JSON.stringify(cards))}catch(e
 applyLang();await FB.setUserDoc(user.uid,{fav,visited,lang:LANG,name:firstName(),cards});
 if(!d.welcomed&&user.email){await FB.setUserDoc(user.uid,{welcomed:true});sendMail(EJ.w,{to_email:user.email,user_name:firstName()})}
 fav.forEach(id=>FB.like(id,user.uid).catch(()=>{}))}catch(e){}}
-function initFB(){FB=window.FB;if(!FB)return;loadShopsData();FB.onUser(async u=>{const was=user&&user.uid;user=u||null;if(user&&was!==user.uid){try{const c=localStorage.getItem('blocal-shop-'+user.uid);if(c&&SHOPS.some(x=>x.id===c))myShop=c}catch(e){}await pullUser()}if(user){if(!sess||sess.uid!==user.uid)sess={uid:user.uid,nr:0};sess.name=user.displayName||'';saveSess()}if(!user){sess=null;saveSess();for(const k in myRev)delete myRev[k];cards={};myList=null;visited={};myShop=null;if(vtFor)hideToast()}show();if(user&&was!==user.uid){loadMyList();(function chk(n){const uid=user.uid;FB.shopAdmin(uid).then(a=>{if(!user||user.uid!==uid)return;const prev=myShop;myShop=a&&a.shop&&SHOPS.some(x=>x.id===a.shop)?a.shop:null;try{myShop?localStorage.setItem('blocal-shop-'+uid,myShop):localStorage.removeItem('blocal-shop-'+uid)}catch(e){}
+function initFB(){FB=window.FB;if(!FB)return;loadShopsData();{const[k0,a0]=route();if(k0==='botiga')loadShopMeta(a0);else if(k0==='valoracions'&&a0)loadReviews(a0)}FB.onUser(async u=>{const was=user&&user.uid;user=u||null;if(user&&was!==user.uid){try{const c=localStorage.getItem('blocal-shop-'+user.uid);if(c&&SHOPS.some(x=>x.id===c))myShop=c}catch(e){}await pullUser()}if(user){if(!sess||sess.uid!==user.uid)sess={uid:user.uid,nr:0};sess.name=user.displayName||'';saveSess()}if(!user){sess=null;saveSess();for(const k in myRev)delete myRev[k];cards={};myList=null;visited={};myShop=null;if(vtFor)hideToast()}show();if(user&&was!==user.uid){loadMyList();(function chk(n){const uid=user.uid;FB.shopAdmin(uid).then(a=>{if(!user||user.uid!==uid)return;const prev=myShop;myShop=a&&a.shop&&SHOPS.some(x=>x.id===a.shop)?a.shop:null;try{myShop?localStorage.setItem('blocal-shop-'+uid,myShop):localStorage.removeItem('blocal-shop-'+uid)}catch(e){}
 if(prev!==myShop){if(location.hash==='#perfil'||location.hash===''||location.hash==='#panell')show();else syncEdb()}}).catch(()=>{if(n<3)setTimeout(()=>chk(n+1),1500*(n+1))})})(0)}})}
 if(window.FB)initFB();else window.addEventListener('fbready',initFB,{once:true});
-async function loadShopMeta(id){if(!FB)return;try{const [r,l,m]=await Promise.all([FB.reviewCount(id),FB.likeCount(id),user?FB.myReview(id,user.uid):null]);revCnt[id]=r;likeCnt[id]=l;if(m)myRev[id]=m;
+async function loadShopMeta(id){if(!FB)return;try{const [r,l,m]=await Promise.all([FB.reviewCount(id),FB.likeCount(id),user?FB.myReview(id,user.uid):null]);revCnt[id]=r;likeCnt[id]=l;saveCnt();if(m)myRev[id]=m;
 if(location.hash!=='#botiga-'+id)return;const rc=$('#rc'),lc=$('#lc'),ci_=$('#cmi');if(rc)rc.textContent=cnt(r);if(lc)lc.textContent=cnt(l);if(ci_&&myRev[id])ci_.src=R('img/comment-color.png')}catch(e){}}
 const ago=c=>{const t=c&&c.seconds?c.seconds*1000:(c&&c.toMillis?c.toMillis():0);if(!t)return T('justNow');const m=Math.max(0,(Date.now()-t)/60000);if(m<1)return T('justNow');const u=m<60?[m,'m']:m<1440?[m/60,'h']:m<10080?[m/1440,'d']:m<43200?[m/10080,'w']:m<525600?[m/43200,'mo']:[m/525600,'y'];return T('ago')(Math.floor(u[0]),u[1])};
 const myHTML=()=>{const a=(myList||[]).filter(r=>SHOPS.some(x=>x.id===r.shop)).sort((x,y)=>((y.created&&y.created.seconds)||Infinity)-((x.created&&x.created.seconds)||Infinity));
@@ -1531,7 +1532,7 @@ let edCat=null;
 function openEdit(){const s=SHOPS.find(x=>x.id===myShop);if(!s)return;closeEdit();
 document.body.insertAdjacentHTML('beforeend',`<div class="tgo" id="edo"><div class="tgp edp" id="edp" role="dialog" aria-modal="true" aria-label="${T('editT')}">${edFormHTML(s)}</div></div>`);
 const o=$('#edo');o.addEventListener('click',e=>{if(!e.target.closest('#edp'))closeEdit()});o.addEventListener('wheel',e=>{if(!e.target.closest('#edp'))e.preventDefault()},{passive:false});o.addEventListener('touchmove',e=>{if(!e.target.closest('#edp'))e.preventDefault()},{passive:false})}
-function syncEdb(){const h=document.querySelector('.infh');if(!h)return;const id=(location.hash.match(/^#botiga-(.+)$/)||[])[1],b=$('#edb'),own=user&&myShop&&myShop===id;
+function syncEdb(){const h=document.querySelector('.infh');if(!h)return;const id=(location.hash.match(/^#botiga-(.+)$/)||[])[1],b=$('#edb'),own=(user||sess)&&myShop&&myShop===id;
 if(own&&!b)h.insertAdjacentHTML('beforeend',`<button class="edb" id="edb" type="button" aria-label="${T('editT')}"><img src="${R('img/brush.png')}" alt=""></button>`);else if(!own&&b)b.remove()}
 function closeEdit(){const o=$('#edo');if(o)o.remove()}
 window.addEventListener('hashchange',closeEdit);
@@ -1584,7 +1585,7 @@ let sx=null,sy=0;document.addEventListener('touchstart',e=>{const t=e.touches[0]
 document.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0];if(t.clientX-sx>80&&Math.abs(t.clientY-sy)<60&&location.hash&&location.hash!=='#inici')history.back();sx=null},{passive:true});
 
 let sess=null;const saveSess=()=>{try{sess?localStorage.setItem('blocal-sess',JSON.stringify(sess)):localStorage.removeItem('blocal-sess')}catch(e){}};
-try{const o=JSON.parse(localStorage.getItem('blocal-sess')||'null');if(o&&o.uid){sess=o;try{const v=JSON.parse(localStorage.getItem('blocal-vis-'+o.uid)||'{}');if(v&&typeof v==='object')visited=v}catch(e){}const c=localStorage.getItem('blocal-shop-'+o.uid);if(c&&SHOPS.some(x=>x.id===c))myShop=c}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('blocal-sess')||'null');if(o&&o.uid){sess=o;try{const v=JSON.parse(localStorage.getItem('blocal-vis-'+o.uid)||'{}');if(v&&typeof v==='object')visited=v}catch(e){}const c=localStorage.getItem('blocal-shop-'+o.uid);if(c&&SHOPS.some(x=>x.id===c))myShop=c;try{const k=JSON.parse(localStorage.getItem('blocal-cards-'+o.uid)||'{}');if(k&&typeof k==='object')cards=k}catch(e){}}}catch(e){}
 show();
 
 }

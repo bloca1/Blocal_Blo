@@ -1023,6 +1023,7 @@ textarea.ri{min-height:110px;font-weight:500}textarea.ri::placeholder{font-weigh
 .myr,.rv{position:relative}.myr .tx,.myr h3,.rv.mine .tx{padding-right:44px}.myr,.rv.mine{min-height:58px}
 .del{position:absolute;right:10px;bottom:10px;min-width:36px;height:36px;border-radius:18px;border:2px solid #111;background:#f26d6d;display:grid;place-items:center;padding:0;transition:transform .3s var(--spring),min-width .25s}
 .del img{width:18px;height:20px;object-fit:contain}.del:active{transform:scale(.9)}
+.rv .del[data-delrp]{bottom:6px}
 .del.ask{padding:0 10px;color:#fff;font-weight:800;font-size:13px}
 .myr.gone,.rv.gone{animation:gone .35s ease forwards}@keyframes gone{to{opacity:0;transform:translateX(30px)}}
 /* Editar la botiga */
@@ -1411,6 +1412,8 @@ v.addEventListener('click',e=>{const b=e.target.closest('#lng');if(!b)return;LAN
 let FB=window.FB||null,user=null,syncT=null;const revCnt={},likeCnt={},myRev={};try{const c=JSON.parse(localStorage.getItem('blocal-cnt')||'{}');for(const k in c){likeCnt[k]=c[k][0];revCnt[k]=c[k][1]}}catch(e){}
 const saveCnt=()=>{try{const o={};for(const k in likeCnt)o[k]=[likeCnt[k],revCnt[k]];localStorage.setItem('blocal-cnt',JSON.stringify(o))}catch(e){}};let myList=null;
 const cnt=n=>n==null?'':n>=1000?(n>=10000?Math.round(n/1000):(Math.round(n/100)/10).toString().replace('.',','))+'k':String(n);
+const revName=()=>{const w=((user&&user.displayName)||'').trim().split(/\s+/).filter(Boolean);if(!w.length)return firstName();const P=['de','del','la','las','los','el','i','y','da','dos','das','van','von'],m=w.filter((x,i)=>i===0||!P.includes(x.toLowerCase()));
+const f=m[0].charAt(0).toUpperCase()+m[0].slice(1);if(m.length<2)return f.slice(0,40);const sur=m.length>=3?m[m.length-2]:m[1];return (f+' '+sur.charAt(0).toUpperCase()+'.').slice(0,40)};
 const firstName=()=>user||sess?(((user?user.displayName:sess.name)||'').trim().split(/\s+/)[0]||'BLOCAL'):'';
 const GLOGO='<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.4 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.8-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.4 0-11.7-4.1-13.6-9.9l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
 const gBtn=()=>`<button type="button" class="gbtn" id="glogin">${GLOGO}${T('login')}</button>`;
@@ -1439,7 +1442,7 @@ return a.length?a.map(r=>{const s=SHOPS.find(x=>x.id===r.shop);return `<a class=
 async function loadMyList(render){if(!FB||!user)return;try{const l=await FB.myReviews(user.uid);myList=l;if(sess&&sess.uid===user.uid&&sess.nr!==l.length){sess.nr=l.length;saveSess()}for(const r of l)myRev[r.shop]=r;saveSess();{const ic=$('#cmi'),m=location.hash.match(/^#botiga-(.+)$/);if(ic&&m)ic.src=R('img/comment-'+(myRev[m[1]]?'color':'line')+'.png')}
 if(location.hash==='#valoracions'){const b=$('#myl'),n=$('#myn');if(b){b.innerHTML=R(myHTML());if(render)b.classList.add('rise')}if(n)n.textContent=T('nRev')(l.length)}
 else if(location.hash==='#perfil'||location.hash===''){const q=document.querySelector('.pq[href="#valoracions"]');if(q&&l.length&&!q.querySelector('.nb'))q.insertAdjacentHTML('afterbegin',`<span class="nb">${l.length}</span>`)}}catch(e){}}
-const revCard=(r,mine,own)=>`<article class="rv${mine?' mine':''}" data-ru="${esc(r.uid||'')}"><h3>${esc(r.title||'')}</h3><p class="au"><img src="img/user-${mine?'color':'line'}.png" alt="">${mine?T('you'):esc(r.name||'')}${mine&&!r.approved?`<span class="pend">${T('pendingTag')}</span>`:''}</p><p class="tx">${esc(r.text||'')}</p>${r.reply?`<div class="rpl"><b>${T('shopReply')}</b>${esc(r.reply)}</div>`:''}${mine&&user?`<button class="del" type="button" data-del="${esc(r.shop||'')}" aria-label="${T('delQ')}"><img src="img/trash.png" alt=""></button>`:''}${own&&!mine&&r.approved!==false?`<button class="b3 b rpb" type="button" data-rp="${esc(r.uid)}">${r.reply?T('editReply'):T('reply')}</button>`:''}</article>`;
+const revCard=(r,mine,own)=>`<article class="rv${mine?' mine':''}" data-ru="${esc(r.uid||'')}"><h3>${esc(r.title||'')}</h3><p class="au"><img src="img/user-${mine?'color':'line'}.png" alt="">${mine?T('you'):esc(r.name||'')}${mine&&!r.approved?`<span class="pend">${T('pendingTag')}</span>`:''}</p><p class="tx">${esc(r.text||'')}</p>${r.reply?`<div class="rpl"><b>${T('shopReply')}</b>${esc(r.reply)}</div>`:''}${mine&&user?`<button class="del" type="button" data-del="${esc(r.shop||'')}" aria-label="${T('delQ')}"><img src="img/trash.png" alt=""></button>`:''}${own&&!mine&&r.approved!==false?`<button class="b3 b rpb" type="button" data-rp="${esc(r.uid)}">${r.reply?T('editReply'):T('reply')}</button>`:''}${own&&!mine&&r.reply?`<button class="del" type="button" data-delrp="${esc(r.uid)}" aria-label="${T('delQ')}"><img src="img/trash.png" alt=""></button>`:''}</article>`;
 async function loadReviews(id){if(!FB)return;const box=$('#rvl');try{const [list,m]=await Promise.all([FB.reviews(id),user?FB.myReview(id,user.uid):null]);if(m)myRev[id]=m;revCnt[id]=list.length;
 if(location.hash!=='#valoracions-'+id)return;const n=$('#rvn');if(n)n.textContent=T('nRev')(list.length);
 const others=list.filter(r=>!user||r.uid!==user.uid).sort((a,b)=>((b.created&&b.created.seconds)||0)-((a.created&&a.created.seconds)||0));
@@ -1452,7 +1455,7 @@ if(e.target.closest('#glogout')){if(!user&&sess){sess=null;saveSess();show()}try
 function alertLogin(){const n=document.querySelector('.gnote');if(n)n.textContent=T('loginErr')}
 v.addEventListener('submit',async e=>{if(e.target.id!=='rform')return;e.preventDefault();const id=location.hash.slice(9),t=$('#rt').value.trim(),x=$('#rx').value.trim(),er=$('#rerr'),b=$('#rsend');
 if(!t||!x){er.textContent=T('fillBoth');return}if(!FB||!user)return;b.disabled=true;
-try{await FB.addReview(id,user.uid,firstName(),t.slice(0,60),x.slice(0,600));myRev[id]={title:t,text:x,approved:false,name:firstName(),shop:id,uid:user.uid,created:{seconds:Math.floor(Date.now()/1000)}};if(myList&&!myList.some(r=>r.shop===id))myList.push(myRev[id]);if(sess){sess.rv=[...new Set([...(sess.rv||[]),id])];sess.nr=(myList||[]).length||sess.nr;saveSess()}
+const nm=revName();try{await FB.addReview(id,user.uid,nm,t.slice(0,60),x.slice(0,600));myRev[id]={title:t,text:x,approved:false,name:nm,shop:id,uid:user.uid,created:{seconds:Math.floor(Date.now()/1000)}};if(myList&&!myList.some(r=>r.shop===id))myList.push(myRev[id]);if(sess){sess.rv=[...new Set([...(sess.rv||[]),id])];sess.nr=(myList||[]).length||sess.nr;saveSess()}
 const f=$('#rform');f.outerHTML=`<div class="rbox"><b>${T('rate')}</b><p class="gnote" style="text-align:left;margin:6px 0 0">${T('sent')}</p></div>`;b.parentElement.remove();confetti(document.querySelector('.rbox'),22)}
 catch(err){const m=await FB.myReview(id,user.uid).catch(()=>null);if(m){myRev[id]=m;show()}else{er.textContent=T('sendErr');b.disabled=false}}});
 
@@ -1593,6 +1596,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(!
 b.outerHTML=`<form class="rpf"><textarea maxlength="400" required>${esc(r.reply||'')}</textarea><button class="b3 g" type="submit">${T('send')}</button></form>`;box.querySelector('textarea').focus()});
 document.addEventListener('submit',async e=>{const f=e.target.closest('.rpf');if(!f)return;e.preventDefault();const box=f.closest('[data-ru]'),uid=box.dataset.ru,t=f.querySelector('textarea').value.trim();if(!t)return;
 const btn=f.querySelector('button');btn.disabled=true;try{await FB.reply(myShop,uid,t);const r=pnRevs.find(x=>x.uid===uid);r.reply=t;box.outerHTML=R(revCard(r,false,true))}catch(x){btn.disabled=false;alertMsg(f,T('replyErr'))}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-delrp]');if(!b)return;e.preventDefault();e.stopPropagation();
+if(!b.classList.contains('ask')){b.classList.add('ask');b.textContent=T('delQ');clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('ask');b.innerHTML=R('<img src="img/trash.png" alt="">')},3000);return}
+const box=b.closest('[data-ru]'),uid=b.dataset.delrp,r=(pnRevs||[]).find(x=>x.uid===uid);if(!box||!r)return;b.disabled=true;
+try{await FB.reply(myShop,uid,'');r.reply='';const rp=box.querySelector('.rpl');if(rp){rp.style.transition='opacity .25s';rp.style.opacity='0'}setTimeout(()=>{box.outerHTML=R(revCard(r,false,true))},260)}catch(x){b.disabled=false;b.textContent=T('delErr')}},true);
 function alertMsg(el,t){let m=el.querySelector('.tgm');if(!m){m=document.createElement('p');m.className='tgm err';el.appendChild(m)}m.textContent=t}
 /* ======= Lliscar des de la vora per a tornar ======= */
 let sx=null,sy=0;document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX<24?t.clientX:null;sy=t.clientY},{passive:true});

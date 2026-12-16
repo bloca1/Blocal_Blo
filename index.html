@@ -840,6 +840,7 @@ nav.nv a:active img{transform:translate(-50%,-50%) scale(.82)}
 
 /* Animacions */
 .vw{animation:vin .3s ease}
+.vw.still,.vw.still *{animation:none!important}
 .vw.bk{animation:vback .3s ease}
 @keyframes vin{from{opacity:0}}
 @keyframes vback{from{opacity:0}}
@@ -1217,7 +1218,8 @@ const openingSoon=s=>{const d=new Date(),h=d.getHours()+d.getMinutes()/60;return
 const closingSoon=s=>{const d=new Date(),h=d.getHours()+d.getMinutes()/60;return slots(s,d.getDay()).some(([a,b])=>h>=a&&h<b&&b-h<=.5)};
 const isOpen=s=>{const d=new Date(),h=d.getHours()+d.getMinutes()/60;return slots(s,d.getDay()).some(([a,b])=>h>=a&&h<b)};
 const nextOpen=s=>{const d=new Date(),h=d.getHours()+d.getMinutes()/60;for(let k=0;k<8;k++){const day=(d.getDay()+k)%7;for(const[a]of slots(s,day)){if(k===0&&a<=h)continue;return(k===0?T('today'):k===1?T('tomorrow'):T('opensOn')(T('days')[day]))+hhmm(a)}}return''};
-let me=null;
+let me=null;try{const m=JSON.parse(localStorage.getItem('blocal-me')||'null');if(Array.isArray(m)&&m.length===2)me=m}catch(e){}
+const saveMe=()=>{try{localStorage.setItem('blocal-me',JSON.stringify(me.map(x=>+x.toFixed(5))))}catch(e){}};
 const dist=s=>{const[la,lo]=me||CENTRE,R=6371000,r=Math.PI/180,dla=(s.lat-la)*r,dlo=(s.lon-lo)*r,x=Math.sin(dla/2)**2+Math.cos(la*r)*Math.cos(s.lat*r)*Math.sin(dlo/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const fmtD=m=>m<1000?Math.max(10,Math.round(m/10)*10)+'m':(m/1000).toFixed(1).replace('.',',')+'km';
 const byDist=a=>[...a].sort((x,y)=>dist(x)-dist(y));
@@ -1318,12 +1320,13 @@ const DEPTH={panell:1,legal:2,privacitat:2,cookies:2,targetes:1,inici:0,mapa:0,p
 function route(){const h=(location.hash||'#inici').slice(1);let k=h,arg='';
 if(h.startsWith('targetes-')){k='targetes';arg=h.slice(9)}else if(h.startsWith('cat-')){k='cat';arg=h.slice(4)}else if(h.startsWith('valoracions-')){k='valoracions';arg=h.slice(12)}else if(h.startsWith('valorar-')){k='valorar';arg=h.slice(8)}else if(h.startsWith('botiga-')){k='botiga';arg=h.slice(7)}else if(!V[h]||h==='cat'||h==='botiga'||h==='valorar'){k='inici'}
 return[k,arg]}
-function show(){const[k,arg]=route();
+let lastRoute=null;
+function show(){const[k,arg]=route();const same=lastRoute===location.hash,sy=window.scrollY,sx=same?[...document.querySelectorAll('.cr')].map(c=>c.scrollLeft):[];lastRoute=location.hash;
 if(mapObj){mapObj.remove();mapObj=null}clearInterval(banTimer);clearInterval(pnTimer);const keepCard=k==='targetes'&&!arg&&openId;if(!keepCard)closeCard();
-const d=DEPTH[k]??0;v.innerHTML=R(`<div class="vw${d<prevDepth?' bk':''}">${V[k](arg)}</div>`);prevDepth=d;
+const d=DEPTH[k]??0;v.innerHTML=R(`<div class="vw${same?' still':d<prevDepth?' bk':''}">${V[k](arg)}</div>`);prevDepth=d;
 document.querySelectorAll('nav.nv a').forEach(a=>a.classList.toggle('on',a.dataset.t===k));
 if(k!=='cerca'&&document.activeElement!==qi){qi.value=q='';tq='';sbState()}qi.placeholder=k==='targetes'?T('phCards'):T('ph');
-window.scrollTo(0,0);
+if(same){window.scrollTo(0,sy);document.querySelectorAll('.cr').forEach((c,i)=>{if(sx[i]!=null){c.classList.add('snap');c.scrollLeft=sx[i]}})}else window.scrollTo(0,0);
 if(k==='perfil')requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.bar i[data-w]').forEach(b=>b.style.width=b.dataset.w+'%')));if(k==='inici')initBanner();setTimeout(()=>document.querySelectorAll('.cr').forEach(c=>c.classList.add('snap')),900);if(k==='botiga')loadShopMeta(arg);if(k==='valoracions'){if(arg)loadReviews(arg);else loadMyList(true)}if(k==='visitats')requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.bar i[data-w]').forEach(b=>b.style.width=b.dataset.w+'%')));if(k==='valorar')checkMyReview(arg);if(k==='botiga')initGallery();if(k==='mapa')initMap();if(k==='panell')initPanel();if(k==='targetes'&&arg){history.replaceState(null,'','#targetes');openCard(arg)}else if(keepCard)refreshCard();}
 window.addEventListener('hashchange',show);
 
@@ -1344,7 +1347,7 @@ const pts=[];SHOPS.forEach((s,i)=>{const ic=L.divIcon({className:'',html:R(`<div
 L.marker([s.lat,s.lon],{icon:ic,title:s.n,riseOnHover:true}).addTo(mapObj).on('click',()=>{location.hash='botiga-'+s.id});pts.push([s.lat,s.lon])});
 if(me){L.marker(me,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16]})}).addTo(mapObj);pts.push(me)}
 const near=me&&Math.abs(me[0]-CENTRE[0])<.03&&Math.abs(me[1]-CENTRE[1])<.03;if(near)mapObj.setView(me,16.3);else mapObj.fitBounds(SHOPS.map(s=>[s.lat,s.lon]),{paddingTopLeft:[30,62],paddingBottomRight:[30,14],maxZoom:17});
-if(!askedPos&&navigator.geolocation){askedPos=true;try{navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];if(location.hash==='#mapa')show()},()=>{},{timeout:8000,maximumAge:300000})}catch(e){}}}
+if(!askedPos&&navigator.geolocation){askedPos=true;try{navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];saveMe();if(location.hash==='#mapa')show()},()=>{},{timeout:8000,maximumAge:300000})}catch(e){}}}
 
 /* ======= Cerca ======= */
 const qi=$('#q'),sb=$('#sb');
@@ -1389,7 +1392,7 @@ const h=location.hash;if(h==='#botiga-'+s.id||h==='#perfil'||h==='#visitats'||h=
 if(after>before)setTimeout(()=>levelUp(after),350)}
 function levelUp(k){const L=LVL();document.body.insertAdjacentHTML('beforeend',R(`<div id="lvup" role="dialog" aria-label="Nou nivell">${star(k,'xl')}<p>${T('newLvl')}</p><b>${L[k].n}</b><button class="bn" type="button" id="lvok">${T('great')}</button></div>`));
 const o=$('#lvup');fanfare();setTimeout(()=>confetti(o,40),350);const close=()=>{o.classList.add('out');setTimeout(()=>o.remove(),300);if(location.hash==='#perfil')show()};$('#lvok').onclick=close}
-function onPos(p){me=[p.coords.latitude,p.coords.longitude];if(vtBusy||!user)return;const r=Math.max(35,Math.min(p.coords.accuracy||30,60));
+function onPos(p){me=[p.coords.latitude,p.coords.longitude];saveMe();if(vtBusy||!user)return;const r=Math.max(35,Math.min(p.coords.accuracy||30,60));
 const c=byDist(SHOPS.filter(s=>!visited[s.id]&&!skip.has(s.id)))[0];if(c&&dist(c)<=r)showToast(c);else if(vtFor)hideToast()}
 function startGeo(ask){if(!navigator.geolocation||watchId!==null)return;try{watchId=navigator.geolocation.watchPosition(p=>{geoOn=true;onPos(p)},err=>{watchId=null;if(ask&&err.code===1)alertGeo()},{enableHighAccuracy:true,maximumAge:15000,timeout:20000})}catch(e){}}
 function alertGeo(){const g=document.querySelector('.geo p');if(g)g.textContent="No s'ha pogut activar. Revisa el permís d'ubicació del navegador."}
@@ -1509,7 +1512,7 @@ if(o.a)s.a=esc(o.a);if(o.tel)s.tel=esc(o.tel);s.xs=o.xs?'@'+esc(o.xs):'';s.pr=es
 if(o.h){const per=parseH(o.h);s.h=Object.keys(per).map(d=>({d:[+d],t:per[d]}));s.hd=hdText(per,'va');s._hdES=hdText(per,'es')}}
 const SHK='blocal-botigues',cacheShops=l=>{try{localStorage.setItem(SHK,JSON.stringify(l.map(({upd,...o})=>o)))}catch(e){}};
 try{JSON.parse(localStorage.getItem(SHK)||'[]').forEach(applyShop)}catch(e){}
-async function loadShopsData(){if(!FB||!FB.shopsData)return;try{const l=await FB.shopsData();cacheShops(l);if(!l.length)return;l.forEach(applyShop);if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))show()}catch(e){}}
+async function loadShopsData(){if(!FB||!FB.shopsData)return;try{const l=await FB.shopsData();const before=localStorage.getItem(SHK);cacheShops(l);if(before!==null&&before===localStorage.getItem(SHK))return;if(!l.length)return;l.forEach(applyShop);if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))show()}catch(e){}}
 document.addEventListener('input',e=>{if(e.target.id==='e_xs'&&/^@/.test(e.target.value))e.target.value=e.target.value.replace(/^@+/,'')});
 function edFormHTML(s){const rw=s._raw||{a:s.a,tel:s.tel,xs:(s.xs||'').replace(/^@/,''),pr:s.pr||''};edCat=s.cat;
 edH=Object.fromEntries(ORD.map(d=>[d,slots(s,d).map(r=>r.slice())]));hSel=1;
